@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameVerse - Asistente de Videojuegos</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3654/3654650.png">
+    <style>
+        :root {
+            --game-primary: #6C2BD9;
+            --game-secondary: #FF3D7F;
+            --game-dark: #0F0F1A;
+            --game-darker: #1A1A2E;
+            --game-cyan: #00F0FF;
+            --game-yellow: #FFD60A;
+            --game-gradient: linear-gradient(135deg, #6C2BD9 0%, #FF3D7F 100%);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --glow: 0 0 20px rgba(108, 43, 217, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0F0F1A 0%, #1A1A2E 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(26, 26, 46, 0.95);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(108, 43, 217, 0.3);
+        }
+
+        .corporate-header {
+            background: var(--game-gradient);
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 3px solid var(--game-cyan);
+        }
+
+        .logo {
+            width: 55px;
+            height: 55px;
+            background-image: url('https://cdn-icons-png.flaticon.com/512/3654/3654650.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            filter: drop-shadow(0 0 10px rgba(0,240,255,0.5));
+        }
+
+        .title-section h1 {
+            color: white;
+            font-size: 2rem;
+            letter-spacing: 2px;
+        }
+
+        .title-section h1 span {
+            color: var(--game-cyan);
+        }
+
+        .title-section p {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .slogan {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .slogan .tagline {
+            color: var(--game-yellow);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .main-content {
+            display: flex;
+            height: calc(100vh - 120px);
+            min-height: 600px;
+        }
+
+        .config-panel {
+            width: 340px;
+            background: var(--game-darker);
+            border-right: 1px solid rgba(108, 43, 217, 0.3);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .config-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(108, 43, 217, 0.2);
+        }
+
+        .config-section h3 {
+            color: var(--game-cyan);
+            font-size: 1rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .config-section label {
+            display: block;
+            font-weight: 600;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(108, 43, 217, 0.3);
+            border-radius: 12px;
+            background: rgba(15, 15, 26, 0.8);
+            color: white;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--game-cyan);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .temperature-value {
+            display: inline-block;
+            margin-left: 10px;
+            color: var(--game-cyan);
+        }
+
+        .clear-button {
+            background: var(--game-gradient);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .clear-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--glow);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: rgba(15, 15, 26, 0.8);
+            border-radius: 30px;
+            margin-top: 15px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ccc;
+        }
+
+        .status-dot.connected {
+            background: #00FF88;
+            box-shadow: 0 0 8px #00FF88;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--game-dark);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+        }
+
+        .bot .avatar {
+            background-image: url('https://cdn-icons-png.flaticon.com/512/3654/3654650.png');
+            background-size: 60%;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: #7B2CBF;
+            border: 2px solid var(--game-cyan);
+        }
+
+        .user .avatar {
+            background-image: url('https://cdn-icons-png.flaticon.com/512/10542/10542459.png');
+            background-color: var(--game-secondary);
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 20px;
+        }
+
+        .bot .message-content {
+            background: rgba(108, 43, 217, 0.15);
+            color: white;
+            border: 1px solid rgba(108, 43, 217, 0.3);
+        }
+
+        .user .message-content {
+            background: var(--game-gradient);
+            color: white;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            margin-top: 5px;
+            opacity: 0.6;
+        }
+
+        .thinking-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .thinking-dots {
+            display: flex;
+            gap: 3px;
+        }
+
+        .thinking-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--game-cyan);
+            animation: thinking 1.4s infinite;
+        }
+
+        @keyframes thinking {
+            0%, 60%, 100% { transform: scale(0.8); opacity: 0.5; }
+            30% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            border-top: 1px solid rgba(108, 43, 217, 0.3);
+            background: var(--game-darker);
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 1px solid rgba(108, 43, 217, 0.3);
+            border-radius: 30px;
+            resize: none;
+            background: rgba(15, 15, 26, 0.8);
+            color: white;
+        }
+
+        .message-input:focus {
+            border-color: var(--game-cyan);
+            outline: none;
+        }
+
+        .send-button {
+            background: var(--game-gradient);
+            color: white;
+            border: none;
+            padding: 0 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            .config-panel {
+                width: 100%;
+                max-height: 350px;
+            }
+            .message-content {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="corporate-header">
+            <div class="logo"></div>
+            <div class="title-section">
+                <h1>GAME<span>VERSE</span></h1>
+                <p>Tu Mundo de Videojuegos</p>
+            </div>
+            <div class="slogan">
+                <div class="tagline">🎮 PLAY BEYOND</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="config-panel">
+                <div class="config-section">
+                    <h3>🎮 Configuración del Modelo</h3>
+                    <label for="model-selector">Seleccionar modelo:</label>
+                    <select id="model-selector">
+                        <option value="gemini-2.0-flash">⚡ Gemini 2.0 Flash (Recomendado)</option>
+                        <option value="gemini-2.0-flash-lite">🚀 Gemini 2.0 Flash Lite</option>
+                        <option value="gemini-1.5-flash-8b">✨ Gemini 1.5 Flash-8B</option>
+                        <option value="local-lmstudio">💻 Local - LM Studio</option>
+                    </select>
+                </div>
+
+                <div id="lmstudio-config" class="config-section hidden">
+                    <h3>🖥️ Configuración LM Studio</h3>
+                    <label>🔗 URL del servidor:</label>
+                    <input type="text" id="local-curl" value="http://localhost:1234/v1/chat/completions">
+                    <label style="margin-top: 10px;">📦 Modelo local:</label>
+                    <input type="text" id="local-model" value="local-model">
+                    <small style="color: rgba(255,255,255,0.5);">⚠️ Activa CORS en LM Studio (*)</small>
+                </div>
+
+                <div class="config-section">
+                    <h3>🎯 System Prompt</h3>
+                    <textarea id="system-prompt" rows="6">🎮 Eres "GameVerse Assistant", experto en videojuegos. Ayudas con:
+
+✅ Recomendaciones por género (acción, RPG, terror, shooter, carreras)
+✅ Plataformas (PC, PS5, Xbox, Switch)
+✅ Precios y ofertas
+✅ Juegos multiplayer
+✅ Lanzamientos nuevos
+
+🚫 Si preguntan de temas NO relacionados con videojuegos, responde: "🎮 Soy GameVerse Assistant, solo ayudo con videojuegos. ¿Qué juego buscas?"
+
+Responde en español, con emojis y tono entusiasta 🎯</textarea>
+                </div>
+
+                <div class="config-section">
+                    <h3>⚙️ Hiperparámetros</h3>
+                    <label>🌡️ Temperatura: <span id="temperature-value">0.8</span></label>
+                    <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.8">
+                    <label style="margin-top: 10px;">📝 Max Tokens:</label>
+                    <input type="number" id="max-tokens" value="500">
+                </div>
+
+                <button id="clear-chat" class="clear-button">🗑️ Limpiar conversación</button>
+
+                <div class="status-indicator">
+                    <div class="status-dot" id="status-dot"></div>
+                    <span id="status-text">Desconectado</span>
+                </div>
+            </div>
+
+            <div class="chat-container">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message bot">
+                        <div class="avatar"></div>
+                        <div class="message-content">
+                            🎮 ¡Bienvenido a GAMEVERSE!<br><br>
+                            ¿Qué tipo de juegos te gustan?<br>
+                            (Acción, Terror, RPG, Carreras, etc.)
+                            <div class="message-time"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-area">
+                    <textarea class="message-input" id="message-input" placeholder="Ej: Recomiéndame un juego de terror para PC 🎮" rows="1"></textarea>
+                    <button class="send-button" id="send-button">Enviar ➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURACIÓN ====================
+        // 🔑 API KEY de Gemini
+        const API_KEY = 'TU_API_KEY_AQUI';
+        
+        // ✅ MODELOS CORRECTOS (actualizados 2025)
+        const GEMINI_MODELS = ['gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash-8b'];
+        
+        let chatHistory = [];
+        let isGenerating = false;
+        let currentBotMessageDiv = null;
+        
+        // DOM Elements
+        const modelSelector = document.getElementById('model-selector');
+        const lmstudioConfig = document.getElementById('lmstudio-config');
+        const localCurl = document.getElementById('local-curl');
+        const localModel = document.getElementById('local-model');
+        const systemPrompt = document.getElementById('system-prompt');
+        const temperatureSlider = document.getElementById('temperature');
+        const temperatureValue = document.getElementById('temperature-value');
+        const maxTokens = document.getElementById('max-tokens');
+        const clearChatBtn = document.getElementById('clear-chat');
+        const sendBtn = document.getElementById('send-button');
+        const messageInput = document.getElementById('message-input');
+        const chatMessages = document.getElementById('chat-messages');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        
+        function toggleLMStudioConfig() {
+            if (modelSelector.value === 'local-lmstudio') {
+                lmstudioConfig.classList.remove('hidden');
+            } else {
+                lmstudioConfig.classList.add('hidden');
+            }
+        }
+        
+        function updateTemperature() {
+            temperatureValue.textContent = temperatureSlider.value;
+        }
+        
+        function updateStatus(connected) {
+            if (connected) {
+                statusDot.classList.add('connected');
+                statusText.textContent = '✅ Conectado a ' + (modelSelector.value === 'local-lmstudio' ? 'LM Studio' : 'Gemini API');
+            } else {
+                statusDot.classList.remove('connected');
+                statusText.textContent = '❌ Desconectado';
+            }
+        }
+        
+        function formatTime(date) {
+            return date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        function addMessageToChat(role, text, isStreaming = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'avatar';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            const textDiv = document.createElement('div');
+            textDiv.innerHTML = text.replace(/\n/g, '<br>');
+            
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'message-time';
+            timeDiv.textContent = formatTime(new Date());
+            
+            contentDiv.appendChild(textDiv);
+            
+            if (isStreaming && role === 'bot') {
+                const thinkingDiv = document.createElement('div');
+                thinkingDiv.className = 'thinking-indicator';
+                thinkingDiv.innerHTML = `<span>🎮 Pensando</span><div class="thinking-dots"><div class="thinking-dot"></div><div class="thinking-dot"></div><div class="thinking-dot"></div></div>`;
+                contentDiv.appendChild(thinkingDiv);
+                currentBotMessageDiv = messageDiv;
+            } else {
+                contentDiv.appendChild(timeDiv);
+            }
+            
+            messageDiv.appendChild(avatarDiv);
+            messageDiv.appendChild(contentDiv);
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            return messageDiv;
+        }
+        
+        function updateMessageText(messageDiv, text) {
+            const textDiv = messageDiv.querySelector('.message-content > div:first-child');
+            if (textDiv) textDiv.innerHTML = text.replace(/\n/g, '<br>');
+        }
+        
+        function finalizeMessage(messageDiv) {
+            const thinkingDiv = messageDiv.querySelector('.thinking-indicator');
+            if (thinkingDiv) {
+                thinkingDiv.remove();
+                const timeDiv = document.createElement('div');
+                timeDiv.className = 'message-time';
+                timeDiv.textContent = formatTime(new Date());
+                messageDiv.querySelector('.message-content').appendChild(timeDiv);
+            }
+            currentBotMessageDiv = null;
+        }
+        
+        function clearChat() {
+            chatMessages.innerHTML = '';
+            chatHistory = [];
+            
+            const welcomeDiv = document.createElement('div');
+            welcomeDiv.className = 'message bot';
+            welcomeDiv.innerHTML = `
+                <div class="avatar"></div>
+                <div class="message-content">
+                    🎮 ¡Bienvenido a GAMEVERSE!<br><br>
+                    ¿Qué tipo de juegos te gustan?<br>
+                    (Acción, Terror, RPG, Carreras, etc.)
+                    <div class="message-time">${formatTime(new Date())}</div>
+                </div>
+            `;
+            chatMessages.appendChild(welcomeDiv);
+        }
+        
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message || isGenerating) return;
+            
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            isGenerating = true;
+            sendBtn.disabled = true;
+            
+            addMessageToChat('user', message);
+            chatHistory.push({ role: "user", parts: [{ text: message }] });
+            
+            const config = {
+                model: modelSelector.value,
+                systemPrompt: systemPrompt.value,
+                temperature: parseFloat(temperatureSlider.value),
+                maxTokens: parseInt(maxTokens.value),
+                localCurl: localCurl.value,
+                localModel: localModel.value
+            };
+            
+            try {
+                let response;
+                if (config.model === 'local-lmstudio') {
+                    response = await sendToLMStudio(config);
+                } else {
+                    response = await sendToGemini(config);
+                }
+                
+                addMessageToChat('bot', response);
+                chatHistory.push({ role: "model", parts: [{ text: response }] });
+                updateStatus(true);
+            } catch (error) {
+                console.error('Error:', error);
+                addMessageToChat('bot', '🎮 ¡Ups! Error: ' + error.message + '\n\nVerifica tu conexión a Internet.');
+                updateStatus(false);
+            } finally {
+                isGenerating = false;
+                sendBtn.disabled = false;
+                messageInput.focus();
+            }
+        }
+        
+        async function sendToGemini(config) {
+            const contents = chatHistory.map(msg => ({
+                role: msg.role === 'user' ? 'user' : 'model',
+                parts: [{ text: msg.parts[0].text }]
+            }));
+            
+            const requestBody = {
+                contents: contents,
+                generationConfig: {
+                    temperature: config.temperature,
+                    maxOutputTokens: config.maxTokens
+                }
+            };
+            
+            if (config.systemPrompt) {
+                requestBody.systemInstruction = { parts: [{ text: config.systemPrompt }] };
+            }
+            
+            const modelName = config.model;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${API_KEY}`;
+            
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestBody)
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.text();
+                throw new Error(`HTTP ${response.status}: ${errorData}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data.candidates && data.candidates[0]?.content?.parts[0]?.text) {
+                return data.candidates[0].content.parts[0].text;
+            }
+            throw new Error('Respuesta vacía');
+        }
+        
+        async function sendToLMStudio(config) {
+            const messages = [];
+            if (config.systemPrompt) {
+                messages.push({ role: "system", content: config.systemPrompt });
+            }
+            
+            chatHistory.forEach(msg => {
+                messages.push({
+                    role: msg.role === 'user' ? 'user' : 'assistant',
+                    content: msg.parts[0].text
+                });
+            });
+            
+            const response = await fetch(config.localCurl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: config.localModel,
+                    messages: messages,
+                    temperature: config.temperature,
+                    max_tokens: config.maxTokens
+                })
+            });
+            
+            const data = await response.json();
+            return data.choices[0]?.message?.content || "Error en LM Studio";
+        }
+        
+        // Event Listeners
+        modelSelector.addEventListener('change', toggleLMStudioConfig);
+        temperatureSlider.addEventListener('input', updateTemperature);
+        clearChatBtn.addEventListener('click', clearChat);
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+        });
+        
+        // Inicializar
+        const welcomeTime = document.querySelector('#chat-messages .message:first-child .message-time');
+        if (welcomeTime) welcomeTime.textContent = formatTime(new Date());
+        toggleLMStudioConfig();
+        
+        console.log('=== GAMEVERSE INICIADO ===');
+        console.log('Modelos correctos:', GEMINI_MODELS);
+        console.log('API Key:', API_KEY ? 'Configurada' : 'Falta');
+    </script>
+</body>
+</html>
